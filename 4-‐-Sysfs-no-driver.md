@@ -1,23 +1,21 @@
-## Modificação da função `usb_read_serial()` pare leitura do Led:
+## Modificação da função `static ssize_t attr_show(struct kobject *sys_obj, struct kobj_attribute *attr, char *buff)` pare leitura do Led:
 
 - O código implementado dentro da função foi:
 
 ```
-if (strncmp(usb_in_buffer, "RES GET_LDR", 11) == 0) {
-        int ldr_value;
-        sscanf(usb_in_buffer + 12, "%d", &ldr_value);
-        return ldr_value;   
-}else if (strncmp(usb_in_buffer, "RES GET_LED", 11) == 0) {
-        int led_value;
-        sscanf(usb_in_buffer + 12, "%d", &led_value);
-        return led_value;
+static ssize_t attr_show(struct kobject *sys_obj, struct kobj_attribute *attr, char *buff) {
+    int value = -1;
+    const char *attr_name = attr->attr.name;
+
+    printk(KERN_INFO "SmartLamp: Lendo %s ...\n", attr_name);
+
+    value = usb_read_serial();
+        
+
+    sprintf(buff, "%d\n", value);                   // Cria a mensagem com o valor do led, ldr
+    return strlen(buff);
 }
 ```
-- Descrição:
-1. Adicionei um `else` para fazer a comparação se os dados são do Led
-2. Se for então ler o valor do `buffe usb_in_buffer` a partir da 12° posição, ou seja, apenas o numero inteiro.
-3. Retorna `led_value`
-
 ## Sysfys
 
 O Sysfs é um sistema de arquivos virtual fornecido pelo kernel do Linux. Ele serve como uma interface para que os usuários possam acessar e, em alguns casos, modificar informações sobre diversos subsistemas do kernel, dispositivos de hardware e seus respectivos drivers.
